@@ -1,0 +1,1146 @@
+<!DOCTYPE html><html lang="fr"><head><meta name="x-poe-datastore-behavior" content="local_only"><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://code.jquery.com https://unpkg.com https://d3js.org https://threejs.org https://cdn.plot.ly https://stackpath.bootstrapcdn.com https://maps.googleapis.com https://cdn.tailwindcss.com https://ajax.googleapis.com https://kit.fontawesome.com https://cdn.datatables.net https://maxcdn.bootstrapcdn.com https://code.highcharts.com https://tako-static-assets-production.s3.amazonaws.com https://www.youtube.com https://fonts.googleapis.com https://fonts.gstatic.com https://pfst.cf2.poecdn.net https://puc.poecdn.net https://i.imgur.com https://wikimedia.org https://*.icons8.com https://*.giphy.com https://picsum.photos https://images.unsplash.com; frame-src 'self' https://www.youtube.com https://trytako.com; child-src 'self'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests; block-all-mixed-content;">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Maths Sec. 2 — Parcours Guidé Anti-Distraction</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&display=swap');
+
+    body {
+      font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+      background-color: #F2F6F4;
+      color: #1E293B;
+    }
+
+    .soft-transition {
+      transition: all 0.25s ease-in-out;
+    }
+
+    /* Surbrillance SVG au survol des formules */
+    .svg-part {
+      transition: stroke-width 0.2s ease, opacity 0.2s ease, filter 0.2s ease;
+    }
+    .svg-highlight {
+      filter: drop-shadow(0 0 6px currentColor);
+      stroke-width: 4.5 !important;
+      opacity: 1 !important;
+    }
+
+    /* Animation lente et apaisante pour la pause cerveau */
+    @keyframes breathe {
+      0%, 100% { transform: scale(0.85); background-color: #CCFBF1; }
+      50% { transform: scale(1.25); background-color: #99F6E4; }
+    }
+    .breathing-circle {
+      animation: breathe 8s ease-in-out infinite;
+    }
+
+    /* Mode Focus : masque tout le décor superflu */
+    body.focus-mode .non-focus {
+      display: none !important;
+    }
+    body.focus-mode {
+      background-color: #F8FAFC;
+    }
+
+    /* Style des champs à trous */
+    .blank-input {
+      width: 5rem;
+      text-align: center;
+      font-weight: 800;
+      border-bottom: 3px solid #94A3B8;
+      background-color: #F8FAFC;
+      border-radius: 0.375rem 0.375rem 0 0;
+      padding: 0.2rem 0.4rem;
+      outline: none;
+    }
+    .blank-input:focus {
+      border-bottom-color: #0F766E;
+      background-color: #F0FDFA;
+    }
+    .blank-input.correct {
+      border-bottom-color: #16A34A;
+      background-color: #DCFCE7;
+      color: #166534;
+    }
+    .blank-input.wrong {
+      border-bottom-color: #D97706;
+      background-color: #FEF3C7;
+      color: #92400E;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-start p-4 md:p-6">
+
+  <!-- EN-TÊTE ET SÉLECTEUR DE CHAPITRES (Masqué en Mode Focus) -->
+  <header class="non-focus w-full max-w-3xl mb-4 flex flex-col gap-3">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-teal-700 bg-teal-100 px-2.5 py-1 rounded-full">
+          Secondaire 2 • Beaurivage
+        </span>
+        <h1 class="text-xl md:text-2xl font-extrabold text-slate-800 mt-1">
+          Atelier Maths — Pas à Pas
+        </h1>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="openBrainBreak()" class="soft-transition flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-sm border border-indigo-200">
+          <span>🫧</span> Pause cerveau (30s)
+        </button>
+      </div>
+    </div>
+
+    <nav id="exercise-nav" class="flex flex-wrap gap-1.5 bg-white p-2 rounded-2xl border border-slate-200 shadow-sm"></nav>
+  </header>
+
+  <!-- BARRE DE CONTRÔLE TOUJOURS ACCESSIBLE (Progression + Mode Focus) -->
+  <div class="w-full max-w-3xl mb-4 flex items-center justify-between gap-4 bg-white px-4 py-3 rounded-2xl border border-slate-200 shadow-sm">
+    <div class="flex-1">
+      <div class="flex justify-between items-center mb-1.5">
+        <span id="progress-label" class="text-sm font-extrabold text-teal-800"></span>
+        <span id="exercise-badge" class="text-xs font-bold text-slate-500"></span>
+      </div>
+      <!-- 4 phases : Méthode (0), Ex 1 Guidé (1), Ex 2 Validation (2), Ex 3 Validation (3) -->
+      <div class="w-full bg-slate-100 h-3 rounded-full overflow-hidden flex gap-1 p-0.5">
+        <div id="prog-0" class="h-full rounded-full flex-1 bg-teal-600 soft-transition" title="Méthode &amp; Exemple"></div>
+        <div id="prog-1" class="h-full rounded-full flex-1 bg-slate-200 soft-transition" title="Exercice 1 (Guidé)"></div>
+        <div id="prog-2" class="h-full rounded-full flex-1 bg-slate-200 soft-transition" title="Exercice 2 (Validation)"></div>
+        <div id="prog-3" class="h-full rounded-full flex-1 bg-slate-200 soft-transition" title="Exercice 3 (Validation)"></div>
+      </div>
+    </div>
+
+    <button id="focus-btn" onclick="toggleFocusMode()" class="soft-transition shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm border border-slate-300">
+      <span id="focus-icon">🎯</span>
+      <span id="focus-text">Mode Focus</span>
+    </button>
+  </div>
+
+  <!-- CARTE CENTRALE ÉPURÉE : UNE SEULE TÂCHE À L'ÉCRAN -->
+  <main class="w-full max-w-3xl bg-white rounded-3xl border border-slate-200 shadow-sm p-5 md:p-8 flex flex-col gap-5">
+
+    <!-- Zone supérieure : Titre + Bouton Aide Méthode -->
+    <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
+      <div>
+        <h2 id="ex-title" class="text-xl font-extrabold text-slate-800"></h2>
+        <p id="ex-goal" class="text-sm font-semibold text-slate-500 mt-0.5"></p>
+      </div>
+      <button id="help-btn" onclick="toggleHelp()" class="soft-transition flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-xs md:text-sm border border-amber-200">
+        <span>💡</span> Revoir la méthode &amp; l'exemple
+      </button>
+    </div>
+
+    <!-- Encadré Rappel Méthode (accessible pendant les exercices) -->
+    <div id="help-box" class="hidden bg-amber-50/90 border border-amber-200 rounded-2xl p-4 text-sm text-amber-950 leading-relaxed flex flex-col gap-3">
+      <div class="flex justify-between items-center">
+        <span class="font-extrabold text-amber-900">📖 Rappel de la méthode et exemple</span>
+        <button onclick="toggleHelp()" class="text-amber-700 font-bold text-xs hover:underline">Fermer</button>
+      </div>
+      <div id="help-content" class="space-y-2"></div>
+    </div>
+
+    <!-- SCHÉMA VISUEL CONCRET (SVG Interactif) -->
+    <section id="visual-section" class="bg-slate-50 rounded-2xl border border-slate-200/80 p-4 flex flex-col items-center justify-center">
+      <div id="visual-container" class="w-full flex justify-center items-center min-h-[140px]"></div>
+      <p id="visual-caption" class="text-xs font-semibold text-slate-500 mt-2 text-center"></p>
+    </section>
+
+    <!-- ZONE DE LA TÂCHE ACTIVE -->
+    <section id="step-area" class="flex flex-col gap-4"></section>
+
+    <!-- FEEDBACK IMMÉDIAT, CHALEUREUX ET DIAGNOSTIC D'ERREUR -->
+    <div id="feedback-box" class="hidden rounded-2xl p-4 border text-sm font-bold flex flex-wrap items-center justify-between gap-3 soft-transition">
+      <div class="flex items-start gap-2.5 flex-1">
+        <span id="feedback-icon" class="text-xl shrink-0"></span>
+        <div id="feedback-msg" class="leading-relaxed"></div>
+      </div>
+      <button id="next-step-btn" onclick="nextPhase()" class="hidden shrink-0 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-sm shadow-sm soft-transition">
+        Continuer →
+      </button>
+    </div>
+
+  </main>
+
+  <!-- BOUTON PAUSE CERVEAU EN MODE FOCUS -->
+  <footer class="mt-4 text-center">
+    <button onclick="openBrainBreak()" class="hidden focus-only-break text-xs font-bold text-indigo-600 hover:underline">
+      🫧 Besoin d'une pause cerveau (30 sec) ?
+    </button>
+  </footer>
+
+  <!-- MODALE PAUSE CERVEAU (30 SECONDES) -->
+  <div id="brain-break-modal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 md:p-8 text-center shadow-xl border border-slate-200 flex flex-col items-center gap-5">
+      <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">
+        Pause cerveau • Sans perte de progression
+      </span>
+      <h3 class="text-xl font-extrabold text-slate-800">Respire avec le cercle</h3>
+      <p class="text-sm text-slate-600 font-medium">
+        Suis le cercle pendant <strong>30 secondes</strong>. Inspire quand il grandit, expire quand il rapetisse.
+      </p>
+      <div class="relative w-36 h-36 flex items-center justify-center my-2">
+        <div class="breathing-circle w-24 h-24 rounded-full flex items-center justify-center shadow-inner">
+          <span id="break-timer" class="text-2xl font-extrabold text-teal-900">30s</span>
+        </div>
+      </div>
+      <p id="breath-cue" class="text-sm font-bold text-teal-700">Inspire doucement...</p>
+      <button onclick="closeBrainBreak()" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm soft-transition">
+        Reprendre mon exercice
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // BASE DE DONNÉES COMPLÈTE : MÉTHODE + EXEMPLE + EX. GUIDÉ + 2 VALIDATIONS
+    // =========================================================================
+    const exercises = [
+      {
+        id: 0,
+        shortName: "1. Algèbre",
+        chapter: "Chapitre 1 • p. 13",
+        title: "Résoudre une équation",
+        goal: "Trouve la valeur cachée de la lettre en gardant l'équilibre.",
+        methodSteps: [
+          "Imagine une <strong>balance en équilibre</strong>. La lettre (comme <em>y</em> ou <em>x</em>) est un <strong>sac mystère</strong> rempli de billes.",
+          "<strong>Étape 1 :</strong> Enlève le nombre qui est tout seul en faisant l'<strong>opération contraire</strong> des deux côtés (un <strong>-</strong> devient <strong>+</strong>, un <strong>+</strong> devient <strong>-</strong>).",
+          "<strong>Étape 2 :</strong> Divise par le nombre collé à la lettre pour trouver ce qu'il y a dans <strong>1 seul sac</strong>."
+        ],
+        workedExample: {
+          problem: "Exemple : Résoudre 4x + 3 = 19",
+          steps: [
+            "1) On annule <strong>+ 3</strong> en faisant <strong>- 3</strong> des deux côtés : 4x = 19 - 3 = <strong>16</strong>.",
+            "2) On divise par <strong>4</strong> (car il y a 4 sacs) : x = 16 ÷ 4 = <strong>4</strong>."
+          ]
+        },
+        visualCaption: "Balance à plateaux : ce que tu fais à gauche, fais-le à droite.",
+        // EXERCICE 1 : GUIDÉ EN 3 ÉTAPES
+        guidedTitle: "Exercice 1 (Guidé) : 6y - 7 = 23",
+        step1Prompt: "Clique sur les <strong>3 infos utiles</strong> pour écrire l'équation. Ignore l'info inutile !",
+        tokens: [
+          { text: "6 sacs de y billes", useful: true, trapMsg: "" },
+          { text: "Il perd 7 billes (- 7)", useful: true, trapMsg: "" },
+          { text: "Sa sœur a 12 ans", useful: false, trapMsg: "L'âge de sa sœur (12 ans) est un piège ! Ça n'a aucun lien avec les billes." },
+          { text: "Il reste 23 billes (= 23)", useful: true, trapMsg: "" }
+        ],
+        step2Prompt: "Pour isoler <strong>6y</strong>, quelle opération annule le <strong>- 7</strong> ?",
+        tools: [
+          { id: "a", label: "Additionner 7 de chaque côté", formula: "+ 7  |  + 7", correct: true, errMsg: "" },
+          { id: "b", label: "Soustraire 7 de chaque côté", formula: "- 7  |  - 7", correct: false, errMsg: "Si tu fais encore - 7, tu auras - 14 ! Il faut faire l'opération CONTRAIRE de - 7." },
+          { id: "c", label: "Diviser par 6 tout de suite", formula: "÷ 6  |  ÷ 6", correct: false, errMsg: "Attention à l'ordre ! Il faut d'abord enlever le - 7 qui gêne avant de diviser par 6." }
+        ],
+        step3Prompt: "Remplis les cases vides pour résoudre <strong>6y - 7 = 23</strong> :",
+        blanksTemplate: [
+          { type: "text", val: "1) On annule -7 : &nbsp; 6y = 23 +" },
+          { type: "input", answer: ["7"], placeholder: "?", traps: { "6": "C'est le 7 qu'on déplace, pas le 6." } },
+          { type: "text", val: "= " },
+          { type: "input", answer: ["30"], placeholder: "?", traps: { "16": "Erreur de signe ! Pour annuler - 7, on fait 23 + 7 (et pas 23 - 7)." } },
+          { type: "br" },
+          { type: "text", val: "2) On divise par 6 : &nbsp; y = 30 ÷" },
+          { type: "input", answer: ["6"], placeholder: "?", traps: { "7": "On divise par le nombre collé au y, donc 6." } },
+          { type: "text", val: "= " },
+          { type: "input", answer: ["5"], placeholder: "?", traps: { "24": "Tu as fait 30 - 6 au lieu de 30 ÷ 6 !", "180": "Il faut diviser par 6, pas multiplier !" } }
+        ],
+        // EXERCICES DE VALIDATION (2 & 3)
+        validations: [
+          {
+            title: "Exercice 2 (Validation) : 5x + 8 = 33",
+            prompt: "À ton tour ! Résous cette équation étape par étape :",
+            blanks: [
+              { type: "text", val: "1) On annule +8 : &nbsp; 5x = 33 - 8 =" },
+              { type: "input", answer: ["25"], placeholder: "?", traps: { "41": "Attention ! Pour annuler + 8, il faut SOUSTRAIRE 8 (33 - 8), pas additionner !" } },
+              { type: "br" },
+              { type: "text", val: "2) On divise par 5 : &nbsp; x =" },
+              { type: "input", answer: ["5"], placeholder: "?", traps: { "20": "Tu as fait 25 - 5 au lieu de diviser 25 ÷ 5 !", "8.2": "Attention, il faut d'abord faire 33 - 8 = 25 avant de diviser par 5." } }
+            ],
+            successMsg: "Super ! Tu as bien compris comment annuler un + !"
+          },
+          {
+            title: "Exercice 3 (Validation) : 3a - 4 = 17",
+            prompt: "Dernier défi d'algèbre pour valider :",
+            blanks: [
+              { type: "text", val: "1) On annule -4 : &nbsp; 3a =" },
+              { type: "input", answer: ["21"], placeholder: "?", traps: { "13": "Erreur de signe ! L'opération contraire de - 4 est + 4 (17 + 4 = 21)." } },
+              { type: "br" },
+              { type: "text", val: "2) On trouve a : &nbsp; a =" },
+              { type: "input", answer: ["7"], placeholder: "?", traps: { "18": "Il faut diviser 21 ÷ 3, pas soustraire 3 !", "4.33": "Vérifie ton étape 1 : 17 + 4 = 21 (et non 13)." } }
+            ],
+            successMsg: "Bravo ! Tu maîtrises parfaitement les équations !"
+          }
+        ],
+        renderVisual: (phase, step) => {
+          const isGuided = phase === 1;
+          const leftLabel = !isGuided ? (phase === 2 ? "5x + 8" : "3a - 4") : (step === 3 ? "6y" : "6y - 7");
+          const rightLabel = !isGuided ? (phase === 2 ? "33" : "17") : (step === 3 ? "30" : "23");
+          return `
+            <svg viewBox="0 0 360 140" class="w-full max-w-sm">
+              <polygon points="180,35 165,125 195,125" fill="#CBD5E1" />
+              <rect x="130" y="125" width="100" height="8" rx="4" fill="#64748B" />
+              <line x1="60" y1="45" x2="300" y2="45" stroke="#0F766E" stroke-width="5" stroke-linecap="round" />
+              <circle cx="180" cy="45" r="6" fill="#0F766E" />
+              <line x1="60" y1="45" x2="40" y2="90" stroke="#94A3B8" stroke-width="2" />
+              <line x1="60" y1="45" x2="80" y2="90" stroke="#94A3B8" stroke-width="2" />
+              <path d="M 25 90 Q 60 107 95 90 Z" fill="#0D9488" />
+              <rect x="25" y="60" width="70" height="28" rx="6" fill="#CCFBF1" stroke="#0D9488" stroke-width="2"/>
+              <text x="60" y="79" text-anchor="middle" font-size="14" font-weight="800" fill="#134E4A">${leftLabel}</text>
+              <line x1="300" y1="45" x2="280" y2="90" stroke="#94A3B8" stroke-width="2" />
+              <line x1="300" y1="45" x2="320" y2="90" stroke="#94A3B8" stroke-width="2" />
+              <path d="M 265 90 Q 300 107 335 90 Z" fill="#2563EB" />
+              <rect x="265" y="60" width="70" height="28" rx="6" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+              <text x="300" y="79" text-anchor="middle" font-size="14" font-weight="800" fill="#1E3A8A">${rightLabel}</text>
+              <circle cx="180" cy="20" r="14" fill="#DCFCE7" stroke="#16A34A" stroke-width="2"/>
+              <text x="180" y="25" text-anchor="middle" font-size="16" font-weight="800" fill="#166534">=</text>
+            </svg>
+          `;
+        }
+      },
+
+      {
+        id: 1,
+        shortName: "2. Proportions",
+        chapter: "Chapitre 2 • p. 20",
+        title: "Les proportions (Produit croisé)",
+        goal: "Trouve une valeur manquante quand deux quantités évoluent au même rythme.",
+        methodSteps: [
+          "Quand deux choses grandissent ou diminuent ensemble (comme une recette ou un prix à l'unité), c'est une <strong>proportion</strong>.",
+          "<strong>Étape 1 :</strong> Écris deux fractions égales en alignant les mêmes unités (par exemple : les <em>ml</em> en haut, les <em>g</em> en bas).",
+          "<strong>Étape 2 :</strong> Fais le <strong>produit croisé</strong> : multiplie les deux nombres en diagonale, puis divise par le 3e nombre."
+        ],
+        workedExample: {
+          problem: "Exemple : 4 pommes coûtent 6 $. Combien coûtent 10 pommes ?",
+          steps: [
+            "1) On pose : <strong>6 $ / 4 pommes = ? / 10 pommes</strong>",
+            "2) On multiplie en diagonale (6 × 10 = 60) et on divise par 4 : 60 ÷ 4 = <strong>15 $</strong>."
+          ]
+        },
+        visualCaption: "Barres de remplissage : les deux quantités suivent le même pourcentage.",
+        guidedTitle: "Exercice 1 (Guidé) : La recette de gâteau de Joanie",
+        step1Prompt: "Clique sur les <strong>3 mesures utiles</strong> pour la recette. Ignore la taille du moule !",
+        tokens: [
+          { text: "Moule de 30 cm", useful: false, trapMsg: "La taille du moule (30 cm) ne change pas la recette !" },
+          { text: "720 g de farine (recette)", useful: true, trapMsg: "" },
+          { text: "240 ml d'huile (recette)", useful: true, trapMsg: "" },
+          { text: "600 g de farine restante", useful: true, trapMsg: "" }
+        ],
+        step2Prompt: "Quel <strong>produit croisé</strong> permet de trouver l'huile pour 600 g de farine ?",
+        tools: [
+          { id: "a", label: "Proportion directe", formula: "240 ml / 720 g  =  ? / 600 g", correct: true, errMsg: "" },
+          { id: "b", label: "Addition simple", formula: "720 + 240 = 600 + ?", correct: false, errMsg: "En cuisine, on ne fait pas + ou - ! Si tu as la moitié de farine, tu prends la moitié d'huile (on multiplie/divise)." },
+          { id: "c", label: "Proportion inversée", formula: "720 × 600 = 240 × ?", correct: false, errMsg: "Regarde l'alignement : 720 g et 600 g sont tous les deux de la farine, ils ne doivent pas se multiplier ensemble !" }
+        ],
+        step3Prompt: "Applique le produit croisé dans la formule :",
+        blanksTemplate: [
+          { type: "text", val: "Huile = ( 240 ×" },
+          { type: "input", answer: ["600"], placeholder: "?", traps: { "720": "Attention ! On multiplie en diagonale : 240 × 600, puis on divise par 720." } },
+          { type: "text", val: ") ÷" },
+          { type: "input", answer: ["720"], placeholder: "?", traps: { "600": "600 va en haut avec 240 ; c'est 720 qui divise !" } },
+          { type: "text", val: "=" },
+          { type: "input", answer: ["200"], placeholder: "?", traps: { "288": "Tu as inversé la division ! Avec moins de farine (600 g < 720 g), il faut MOINS de 240 ml d'huile." } },
+          { type: "text", val: "ml" }
+        ],
+        validations: [
+          {
+            title: "Exercice 2 (Validation) : Les cahiers",
+            prompt: "3 cahiers coûtent 12 $. Combien coûtent 7 cahiers ?",
+            blanks: [
+              { type: "text", val: "Prix = ( 12 ×" },
+              { type: "input", answer: ["7"], placeholder: "?", traps: { "3": "Attention à la diagonale : 12 $ correspond à 3 cahiers, donc on multiplie 12 × 7 !" } },
+              { type: "text", val: ") ÷ 3 =" },
+              { type: "input", answer: ["28"], placeholder: "?", traps: { "5.14": "Tu as divisé par 7 au lieu de diviser par 3 !", "84": "Tu as fait 12 × 7 = 84, mais tu as oublié de diviser par 3 !" } },
+              { type: "text", val: "$" }
+            ],
+            successMsg: "Exact ! 7 cahiers coûtent 28 $."
+          },
+          {
+            title: "Exercice 3 (Validation) : Le trajet en voiture",
+            prompt: "Une voiture parcourt 180 km en 2 heures. Combien de km parcourt-elle en 5 heures ?",
+            blanks: [
+              { type: "text", val: "Distance = (" },
+              { type: "input", answer: ["180"], placeholder: "km" },
+              { type: "text", val: "× 5 ) ÷ 2 =" },
+              { type: "input", answer: ["450"], placeholder: "?", traps: { "72": "Erreur ! En 5 heures, elle roule PLUS loin qu'en 2 heures. Il faut diviser par 2, pas par 5.", "900": "Tu as fait 180 × 5 = 900, mais tu as oublié de diviser par 2 !" } },
+              { type: "text", val: "km" }
+            ],
+            successMsg: "Parfait ! En 5 heures, elle parcourt 450 km."
+          }
+        ],
+        renderVisual: (phase, step) => `
+          <svg viewBox="0 0 360 120" class="w-full max-w-sm">
+            <text x="20" y="25" font-size="13" font-weight="800" fill="#334155">Proportion : même rythme des deux côtés</text>
+            <rect x="20" y="36" width="320" height="24" rx="12" fill="#E2E8F0" />
+            <rect x="20" y="36" width="266" height="24" rx="12" fill="#0D9488" />
+            <text x="150" y="53" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFFFF">Quantité 1 (83 %)</text>
+            <rect x="20" y="74" width="320" height="24" rx="12" fill="#E2E8F0" />
+            <rect x="20" y="74" width="266" height="24" rx="12" fill="#3B82F6" opacity="${step === 3 || phase > 1 ? '1' : '0.45'}" />
+            <text x="150" y="91" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFFFF">Quantité 2 (même rythme)</text>
+          </svg>
+        `
+      },
+
+      {
+        id: 2,
+        shortName: "3. Polygones",
+        chapter: "Chapitre 4 • p. 37",
+        title: "Aire d'un polygone régulier",
+        goal: "Calcule la surface totale d'une figure ayant tous ses côtés égaux.",
+        methodSteps: [
+          "Un polygone régulier (pentagone, hexagone...), c'est comme un <strong>gâteau coupé en pointes de tarte (triangles) identiques</strong>.",
+          "Chaque triangle a pour base un <strong>côté (c)</strong> et pour hauteur l'<strong>apothème (a)</strong> qui part du centre.",
+          "L'aire d'un triangle est <strong>(c × a) ÷ 2</strong>. Comme il y a <strong>n</strong> côtés, on multiplie par <strong>n</strong> : <strong>A = (c × a × n) ÷ 2</strong>."
+        ],
+        workedExample: {
+          problem: "Exemple : Hexagone (6 côtés), côté c = 10 cm, apothème a = 8,7 cm",
+          steps: [
+            "1) On remplace dans la formule : A = (10 × 8,7 × 6) ÷ 2",
+            "2) 10 × 8,7 × 6 = 522, puis on divise par 2 : 522 ÷ 2 = <strong>261 cm²</strong>."
+          ]
+        },
+        visualCaption: "Survole les lettres de la formule (c, a, n) pour allumer les mesures sur le dessin.",
+        guidedTitle: "Exercice 1 (Guidé) : Aire d'un pentagone régulier",
+        step1Prompt: "Clique sur les <strong>3 infos utiles</strong> pour l'aire. L'angle ne sert pas ici !",
+        tokens: [
+          { text: "5 côtés (pentagone)", useful: true, trapMsg: "" },
+          { text: "Côté (c) = 60 mm", useful: true, trapMsg: "" },
+          { text: "Angle de 108°", useful: false, trapMsg: "L'angle (108°) est un piège ! La formule d'aire n'utilise jamais les degrés." },
+          { text: "Apothème (a) = 49 mm", useful: true, trapMsg: "" }
+        ],
+        step2Prompt: "Choisis la bonne formule d'aire. <strong>Survole les lettres</strong> pour voir les couleurs !",
+        tools: [
+          { id: "a", label: "Aire d'un polygone régulier", formula: "A = (<span class='text-emerald-600 font-extrabold' onmouseenter='hl(\"c\")' onmouseleave='hl(null)'>c</span> × <span class='text-blue-600 font-extrabold' onmouseenter='hl(\"a\")' onmouseleave='hl(null)'>a</span> × <span class='text-rose-600 font-extrabold' onmouseenter='hl(\"n\")' onmouseleave='hl(null)'>n</span>) ÷ 2", correct: true, errMsg: "" },
+          { id: "b", label: "Aire d'un carré", formula: "A = c²", correct: false, errMsg: "c² fonctionne seulement pour un carré (4 côtés à 90°), pas pour un pentagone !" },
+          { id: "c", label: "Périmètre seulement", formula: "P = c × n", correct: false, errMsg: "c × n calcule juste le contour (périmètre), pas l'aire (surface) à l'intérieur." }
+        ],
+        step3Prompt: "Remplace chaque lettre par sa valeur :",
+        blanksTemplate: [
+          { type: "text", val: "A = ( " },
+          { type: "input", answer: ["60"], placeholder: "c" },
+          { type: "text", val: "×" },
+          { type: "input", answer: ["49"], placeholder: "a" },
+          { type: "text", val: "×" },
+          { type: "input", answer: ["5"], placeholder: "n" },
+          { type: "text", val: ") ÷ 2 = " },
+          { type: "input", answer: ["7350"], placeholder: "?", traps: { "14700": "Tu as calculé 60 × 49 × 5 = 14 700, mais tu as oublié de diviser par 2 à la fin !", "1470": "Attention, tu as oublié de multiplier par les 5 côtés !" } },
+          { type: "text", val: "mm²" }
+        ],
+        validations: [
+          {
+            title: "Exercice 2 (Validation) : L'hexagone",
+            prompt: "Un hexagone régulier (<strong>6 côtés</strong>) a un côté <strong>c = 8 cm</strong> et une apothème <strong>a = 7 cm</strong>. Calcule son aire :",
+            blanks: [
+              { type: "text", val: "A = (" },
+              { type: "input", answer: ["8"], placeholder: "c" },
+              { type: "text", val: "× 7 ×" },
+              { type: "input", answer: ["6"], placeholder: "n", traps: { "5": "Attention, un HEXAgone a 6 côtés (et non 5 comme un pentagone)." } },
+              { type: "text", val: ") ÷ 2 =" },
+              { type: "input", answer: ["168"], placeholder: "?", traps: { "336": "Oubli classique : tu n'as pas divisé par 2 à la fin ! (336 ÷ 2 = 168)", "28": "28 cm², c'est l'aire d'un seul triangle. Il faut multiplier par 6 côtés !" } },
+              { type: "text", val: "cm²" }
+            ],
+            successMsg: "Bravo ! L'hexagone a bien une aire de 168 cm²."
+          },
+          {
+            title: "Exercice 3 (Validation) : L'octogone",
+            prompt: "Un octogone régulier (<strong>8 côtés</strong>) a un côté <strong>c = 5 m</strong> et une apothème <strong>a = 6 m</strong>. Calcule son aire :",
+            blanks: [
+              { type: "text", val: "A = ( 5 × 6 × 8 ) ÷ 2 =" },
+              { type: "input", answer: ["120"], placeholder: "?", traps: { "240": "Tu as oublié le ÷ 2 à la fin de la formule !", "15": "15 m², c'est pour un seul triangle. Multiplie par les 8 côtés !" } },
+              { type: "text", val: "m²" }
+            ],
+            successMsg: "Parfait ! Tu as maîtrisé les polygones réguliers !"
+          }
+        ],
+        renderVisual: () => `
+          <svg viewBox="0 0 260 165" class="w-full max-w-xs">
+            <polygon id="svg-n" points="130,15 215,72 182,150 78,150 45,72" fill="#F8FAFC" stroke="#E11D48" stroke-width="2.5" class="svg-part" />
+            <line id="svg-c" x1="78" y1="150" x2="182" y2="150" stroke="#059669" stroke-width="4" stroke-linecap="round" class="svg-part" />
+            <text x="130" y="163" text-anchor="middle" font-size="12" font-weight="800" fill="#059669">c (côté)</text>
+            <line id="svg-a" x1="130" y1="88" x2="130" y2="150" stroke="#2563EB" stroke-width="3" stroke-dasharray="4 3" class="svg-part" />
+            <rect x="130" y="140" width="8" height="8" fill="none" stroke="#2563EB" stroke-width="1.5" />
+            <circle cx="130" cy="88" r="3.5" fill="#2563EB" />
+            <text x="165" y="118" font-size="12" font-weight="800" fill="#2563EB">a (apothème)</text>
+          </svg>
+        `
+      },
+
+      {
+        id: 3,
+        shortName: "4. Secteur",
+        chapter: "Chapitre 5 • p. 50",
+        title: "L'aire d'une pointe de pizza (Secteur)",
+        goal: "Trouve l'aire d'une portion de disque en utilisant son angle.",
+        methodSteps: [
+          "Une pizza entière fait un tour complet de <strong>360°</strong>. Une pointe (un secteur), c'est juste une petite fraction de cette pizza.",
+          "<strong>Étape 1 :</strong> Calcule l'aire de toute la pizza : <strong>A<sub>disque</sub> = π × r²</strong> (avec <strong>π ≈ 3,14</strong> et <strong>r² = r × r</strong>).",
+          "<strong>Étape 2 :</strong> Fais un produit croisé avec l'angle : <strong>(angle × Aire du disque) ÷ 360</strong>."
+        ],
+        workedExample: {
+          problem: "Exemple : Pizza de rayon r = 10 cm, pointe d'angle 90°",
+          steps: [
+            "1) Disque entier : 3,14 × 10² = 3,14 × 100 = <strong>314 cm²</strong>.",
+            "2) Pointe de 90° : (90 × 314) ÷ 360 = <strong>78,5 cm²</strong>."
+          ]
+        },
+        visualCaption: "Survole « angle » ou « r » dans la formule pour les voir briller sur la pizza.",
+        guidedTitle: "Exercice 1 (Guidé) : Pointe de 75° (rayon = 9 cm)",
+        step1Prompt: "Clique sur les <strong>2 mesures utiles</strong>. La température du four est inutile !",
+        tokens: [
+          { text: "Rayon (r) = 9 cm", useful: true, trapMsg: "" },
+          { text: "Four à 220 °C", useful: false, trapMsg: "La température du four (220 °C) ne change pas la taille de la pizza !" },
+          { text: "Angle au centre = 75°", useful: true, trapMsg: "" }
+        ],
+        step2Prompt: "Quelle proportion permet de trouver <strong>l'aire du secteur</strong> ?",
+        tools: [
+          { id: "a", label: "Proportion d'aire", formula: "<span class='text-amber-600 font-extrabold' onmouseenter='hl(\"angle\")' onmouseleave='hl(null)'>angle</span> / 360 = A<sub>secteur</sub> / (π × <span class='text-rose-600 font-extrabold' onmouseenter='hl(\"r\")' onmouseleave='hl(null)'>r</span>²)", correct: true, errMsg: "" },
+          { id: "b", label: "Proportion de contour", formula: "angle / 360 = arc / (2 × π × r)", correct: false, errMsg: "Ça, c'est pour la longueur de la croûte (l'arc), pas pour l'aire de la pointe !" },
+          { id: "c", label: "Disque complet", formula: "A = π × r²", correct: false, errMsg: "π × r² calcule toute la pizza, mais on veut seulement une pointe de 75° !" }
+        ],
+        step3Prompt: "Calcule d'abord le disque (avec π = 3,14), puis la pointe :",
+        blanksTemplate: [
+          { type: "text", val: "1) Disque = 3,14 ×" },
+          { type: "input", answer: ["9"], placeholder: "r" },
+          { type: "text", val: "² = " },
+          { type: "input", answer: ["254.34", "254,34", "254.47", "254,47"], placeholder: "?", traps: { "56.52": "Attention ! 9² veut dire 9 × 9 (= 81), et NON 9 × 2 (= 18) !", "28.26": "Tu as oublié l'exposant 2 sur le rayon (il faut multiplier par 9 × 9)." } },
+          { type: "text", val: "cm²" },
+          { type: "br" },
+          { type: "text", val: "2) Pointe = (" },
+          { type: "input", answer: ["75"], placeholder: "°" },
+          { type: "text", val: "× 254,34) ÷ 360 ≈" },
+          { type: "input", answer: ["52.99", "52,99", "53", "53.01", "53,01"], placeholder: "?", traps: { "11.78": "Vérifie ton étape 1 : 9² = 81, donc le disque vaut 254,34." } },
+          { type: "text", val: "cm²" }
+        ],
+        validations: [
+          {
+            title: "Exercice 2 (Validation) : Pointe de 36° (r = 10 cm)",
+            prompt: "Calcule l'aire d'une pointe de <strong>36°</strong> sur une pizza de rayon <strong>10 cm</strong> (π = 3,14) :",
+            blanks: [
+              { type: "text", val: "1) Disque = 3,14 × 10² =" },
+              { type: "input", answer: ["314"], placeholder: "?", traps: { "62.8": "Erreur classique : 10² = 10 × 10 = 100, pas 10 × 2 = 20 !" } },
+              { type: "text", val: "cm²" },
+              { type: "br" },
+              { type: "text", val: "2) Pointe = ( 36 × 314 ) ÷ 360 =" },
+              { type: "input", answer: ["31.4", "31,4"], placeholder: "?", traps: { "6.28": "Corrige d'abord le disque : 10² = 100, donc le disque = 314." } },
+              { type: "text", val: "cm²" }
+            ],
+            successMsg: "Exact ! 36° c'est un dixième de 360°, donc 31,4 cm² !"
+          },
+          {
+            title: "Exercice 3 (Validation) : Grande part de 120° (r = 6 cm)",
+            prompt: "Calcule l'aire d'un secteur de <strong>120°</strong> avec un rayon <strong>r = 6 cm</strong> (π = 3,14) :",
+            blanks: [
+              { type: "text", val: "1) Disque = 3,14 × 6² =" },
+              { type: "input", answer: ["113.04", "113,04"], placeholder: "?", traps: { "37.68": "Attention ! 6² = 6 × 6 = 36 (et pas 6 × 2 = 12)." } },
+              { type: "text", val: "cm²" },
+              { type: "br" },
+              { type: "text", val: "2) Secteur = ( 120 × 113,04 ) ÷ 360 =" },
+              { type: "input", answer: ["37.68", "37,68"], placeholder: "?" },
+              { type: "text", val: "cm²" }
+            ],
+            successMsg: "Génial ! Tu maîtrises l'aire des secteurs !"
+          }
+        ],
+        renderVisual: () => `
+          <svg viewBox="0 0 220 165" class="w-full max-w-xs">
+            <circle cx="110" cy="82" r="66" fill="#FEF3C7" stroke="#D97706" stroke-width="4" />
+            <path id="svg-angle" d="M 110 82 L 176 82 A 66 66 0 0 0 127.1 18.2 Z" fill="#F59E0B" opacity="0.75" stroke="#B45309" stroke-width="2" class="svg-part" />
+            <line id="svg-r" x1="110" y1="82" x2="176" y2="82" stroke="#E11D48" stroke-width="3.5" stroke-linecap="round" class="svg-part" />
+            <circle cx="110" cy="82" r="3.5" fill="#1E293B" />
+            <text x="145" y="99" font-size="12" font-weight="800" fill="#E11D48">r (rayon)</text>
+            <text x="132" y="62" font-size="12" font-weight="800" fill="#78350F">angle</text>
+          </svg>
+        `
+      },
+
+      {
+        id: 4,
+        shortName: "5. Pyramide",
+        chapter: "Chapitre 7 • p. 67",
+        title: "Aire totale d'une pyramide à base carrée",
+        goal: "Additionne le plancher (base carrée) et les 4 murs penchés (triangles).",
+        methodSteps: [
+          "Imagine emballer une tente pyramide avec du papier cadeau. Il faut calculer deux morceaux puis les additionner :",
+          "<strong>1) La base carrée :</strong> <strong>c × c</strong> (côté × côté).",
+          "<strong>2) Les 4 triangles (aire latérale) :</strong> <strong>(Périmètre de la base × apothème) ÷ 2</strong>. <br>⚠️ <em>Piège : utilise l'apothème (a<sub>p</sub>) sur le mur penché, JAMAIS la hauteur (h) au milieu !</em>"
+        ],
+        workedExample: {
+          problem: "Exemple : Base carrée c = 4 cm, apothème aₚ = 5 cm",
+          steps: [
+            "1) Base = 4 × 4 = <strong>16 cm²</strong>.",
+            "2) Périmètre = 4 × 4 = 16 cm. Aire des 4 triangles = (16 × 5) ÷ 2 = <strong>40 cm²</strong>.",
+            "3) Aire totale = 16 + 40 = <strong>56 cm²</strong>."
+          ]
+        },
+        visualCaption: "Survole « c » ou « aₚ » dans la formule pour allumer les mesures.",
+        guidedTitle: "Exercice 1 (Guidé) : Pyramide (c = 6 cm, aₚ = 7 cm)",
+        step1Prompt: "Clique sur les <strong>2 mesures utiles</strong> pour l'aire. Attention au piège !",
+        tokens: [
+          { text: "Base carrée : côté (c) = 6 cm", useful: true, trapMsg: "" },
+          { text: "Apothème (aₚ) = 7 cm", useful: true, trapMsg: "" },
+          { text: "Hauteur (h) = 6,32 cm", useful: false, trapMsg: "Piège repéré ! La hauteur (6,32 cm) est le poteau au milieu de la tente : on ne s'en sert pas pour l'aire !" }
+        ],
+        step2Prompt: "Choisis la formule de <strong>l'aire totale d'une pyramide</strong> :",
+        tools: [
+          { id: "a", label: "Base + 4 triangles", formula: "A<sub>T</sub> = <span class='text-emerald-600 font-extrabold' onmouseenter='hl(\"base\")' onmouseleave='hl(null)'>c</span>² + (P<sub>b</sub> × <span class='text-rose-600 font-extrabold' onmouseenter='hl(\"ap\")' onmouseleave='hl(null)'>a<sub>p</sub></span>) ÷ 2", correct: true, errMsg: "" },
+          { id: "b", label: "Formule d'un prisme", formula: "A<sub>T</sub> = 2 × c² + P<sub>b</sub> × h", correct: false, errMsg: "Attention ! Un prisme a 2 bases et des murs droits (h). Une pyramide n'a qu'une seule base et des triangles !" },
+          { id: "c", label: "Sans la base", formula: "A<sub>L</sub> = (P<sub>b</sub> × a<sub>p</sub>) ÷ 2", correct: false, errMsg: "Cette formule calcule seulement les murs (aire latérale), il manque la base carrée en dessous !" }
+        ],
+        step3Prompt: "Calcule la base, les triangles, puis le total :",
+        blanksTemplate: [
+          { type: "text", val: "1) Base = 6 ×" },
+          { type: "input", answer: ["6"], placeholder: "?" },
+          { type: "text", val: "= " },
+          { type: "input", answer: ["36"], placeholder: "?" },
+          { type: "text", val: "cm²" },
+          { type: "br" },
+          { type: "text", val: "2) Latérale = ( 24 ×" },
+          { type: "input", answer: ["7"], placeholder: "aₚ", traps: { "6.32": "Tu as pris la hauteur (6,32) ! Il faut prendre l'apothème (7) sur le mur penché." } },
+          { type: "text", val: ") ÷ 2 = " },
+          { type: "input", answer: ["84"], placeholder: "?", traps: { "168": "Tu as fait 24 × 7 = 168, mais tu as oublié de diviser par 2 !", "75.84": "Tu as utilisé le piège (6,32) au lieu de l'apothème (7) !" } },
+          { type: "text", val: "cm²" },
+          { type: "br" },
+          { type: "text", val: "3) Total = 36 + 84 = " },
+          { type: "input", answer: ["120"], placeholder: "?", traps: { "204": "Vérifie l'aire latérale (étape 2) : il fallait diviser 168 par 2 pour avoir 84." } },
+          { type: "text", val: "cm²" }
+        ],
+        validations: [
+          {
+            title: "Exercice 2 (Validation) : Attention au piège !",
+            prompt: "Pyramide à base carrée : <strong>c = 5 cm</strong>, <strong>apothème aₚ = 8 cm</strong>, <strong>hauteur h = 7,6 cm</strong>. Calcule l'aire totale :",
+            blanks: [
+              { type: "text", val: "1) Base (5 × 5) =" },
+              { type: "input", answer: ["25"], placeholder: "?" },
+              { type: "text", val: "cm²" },
+              { type: "br" },
+              { type: "text", val: "2) Latérale = ( 20 ×" },
+              { type: "input", answer: ["8"], placeholder: "aₚ", traps: { "7.6": "Piège ! 7,6 est la hauteur au milieu. Utilise l'apothème aₚ = 8 cm !" } },
+              { type: "text", val: ") ÷ 2 =" },
+              { type: "input", answer: ["80"], placeholder: "?", traps: { "160": "Oubli du ÷ 2 ! L'aire des triangles se divise toujours par 2.", "76": "Tu as utilisé 7,6 (la hauteur piège) au lieu de 8 (l'apothème) !" } },
+              { type: "text", val: "cm²" },
+              { type: "br" },
+              { type: "text", val: "3) Total = 25 + 80 =" },
+              { type: "input", answer: ["105"], placeholder: "?", traps: { "185": "Corrige l'étape 2 : il faut diviser par 2 pour obtenir 80.", "101": "Tu as utilisé la hauteur (7,6) au lieu de l'apothème (8) !" } },
+              { type: "text", val: "cm²" }
+            ],
+            successMsg: "Bravo ! Tu n'es pas tombé dans le piège de la hauteur !"
+          },
+          {
+            title: "Exercice 3 (Validation) : Sans filet !",
+            prompt: "Pyramide à base carrée : <strong>c = 10 m</strong> et <strong>aₚ = 12 m</strong>. Calcule son aire totale :",
+            blanks: [
+              { type: "text", val: "1) Base =" },
+              { type: "input", answer: ["100"], placeholder: "?" },
+              { type: "text", val: "m² &nbsp;|&nbsp; 2) Latérale =" },
+              { type: "input", answer: ["240"], placeholder: "?", traps: { "480": "Tu as fait 40 × 12 = 480, n'oublie pas de diviser par 2 !" } },
+              { type: "text", val: "m² &nbsp;|&nbsp; 3) Total =" },
+              { type: "input", answer: ["340"], placeholder: "?", traps: { "580": "Vérifie l'aire latérale : (40 × 12) ÷ 2 = 240 (et pas 480)." } },
+              { type: "text", val: "m²" }
+            ],
+            successMsg: "Excellent ! Les pyramides n'ont plus aucun secret pour toi !"
+          }
+        ],
+        renderVisual: () => `
+          <svg viewBox="0 0 240 165" class="w-full max-w-xs">
+            <polygon id="svg-base" points="60,130 160,130 190,100 90,100" fill="#D1FAE5" stroke="#059669" stroke-width="2.5" class="svg-part" />
+            <line x1="125" y1="18" x2="60" y2="130" stroke="#475569" stroke-width="2" />
+            <line x1="125" y1="18" x2="160" y2="130" stroke="#475569" stroke-width="2" />
+            <line x1="125" y1="18" x2="190" y2="100" stroke="#475569" stroke-width="2" />
+            <line x1="125" y1="18" x2="90" y2="100" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="4 3" />
+            <line id="svg-ap" x1="125" y1="18" x2="110" y2="130" stroke="#E11D48" stroke-width="3.5" class="svg-part" />
+            <text x="66" y="75" font-size="12" font-weight="800" fill="#E11D48">aₚ (apothème)</text>
+            <text x="110" y="148" text-anchor="middle" font-size="12" font-weight="800" fill="#059669">c (côté base)</text>
+          </svg>
+        `
+      },
+
+      {
+        id: 5,
+        shortName: "6. Rabais",
+        chapter: "Chapitre 8 • p. 76",
+        title: "Calculer un prix après rabais",
+        goal: "Trouve rapidement combien tu paies à la caisse après un pourcentage de rabais.",
+        methodSteps: [
+          "Quand un objet a un rabais (ex : 35 %), le magasin t'offre 35 %. Tu ne paies donc pas tout le prix (100 %).",
+          "<strong>Étape 1 :</strong> Trouve le <strong>% qu'il te reste à payer</strong> : <strong>100 % - rabais</strong>.",
+          "<strong>Étape 2 :</strong> Transforme ce % en nombre à virgule (ex : 65 % = <strong>0,65</strong>) et multiplie-le par le prix de départ !"
+        ],
+        workedExample: {
+          problem: "Exemple : Un manteau à 100 $ avec 20 % de rabais",
+          steps: [
+            "1) % à payer : 100 % - 20 % = <strong>80 %</strong> (soit <strong>0,80</strong>).",
+            "2) Prix final : 100 × 0,80 = <strong>80 $</strong>."
+          ]
+        },
+        visualCaption: "Barre de prix : la partie bleue représente ce que tu paies vraiment.",
+        guidedTitle: "Exercice 1 (Guidé) : Jeu vidéo à 79 $ avec 35 % de rabais",
+        step1Prompt: "Clique sur les <strong>2 données utiles</strong>. Le poids de la boîte est inutile !",
+        tokens: [
+          { text: "Prix régulier : 79 $", useful: true, trapMsg: "" },
+          { text: "Poids : 150 g", useful: false, trapMsg: "Le poids du boîtier (150 g) n'influence pas le prix à la caisse !" },
+          { text: "Rabais : 35 %", useful: true, trapMsg: "" }
+        ],
+        step2Prompt: "Comment trouver directement le <strong>prix réduit</strong> ?",
+        tools: [
+          { id: "a", label: "Multiplier par ce qu'on paie", formula: "Prix × (100% - 35%)", correct: true, errMsg: "" },
+          { id: "b", label: "Multiplier par le rabais seul", formula: "Prix × 35%", correct: false, errMsg: "Prix × 35 % calcule seulement le montant du RABAIS (l'économie), pas le prix qu'il reste à payer !" },
+          { id: "c", label: "Soustraire 35 dollars", formula: "Prix - 35 $", correct: false, errMsg: "Attention ! 35 % ne veut pas dire 35 dollars. C'est 35 sur chaque tranche de 100 $." }
+        ],
+        step3Prompt: "Trouve le pourcentage à payer, puis le prix final :",
+        blanksTemplate: [
+          { type: "text", val: "1) % à payer = 100 - " },
+          { type: "input", answer: ["35"], placeholder: "?" },
+          { type: "text", val: "= " },
+          { type: "input", answer: ["65"], placeholder: "?", traps: { "135": "C'est un RABAIS (on enlève 35 %), pas une taxe (on n'ajoute pas) !" } },
+          { type: "text", val: "%" },
+          { type: "br" },
+          { type: "text", val: "2) Prix réduit = 79 × 0," },
+          { type: "input", answer: ["65"], placeholder: "?" },
+          { type: "text", val: "= " },
+          { type: "input", answer: ["51.35", "51,35"], placeholder: "?", traps: { "27.65": "27,65 $, c'est le montant du rabais (79 × 0,35), pas le prix que tu paies !", "44": "On ne fait pas 79 - 35 : il faut multiplier 79 × 0,65 !" } },
+          { type: "text", val: "$" }
+        ],
+        validations: [
+          {
+            title: "Exercice 2 (Validation) : Casque audio à 60 $ (-25 %)",
+            prompt: "Un casque coûte <strong>60 $</strong> avec <strong>25 % de rabais</strong>. Quel est le prix final ?",
+            blanks: [
+              { type: "text", val: "1) % à payer = 100 - 25 =" },
+              { type: "input", answer: ["75"], placeholder: "?" },
+              { type: "text", val: "%" },
+              { type: "br" },
+              { type: "text", val: "2) Prix réduit = 60 × 0,75 =" },
+              { type: "input", answer: ["45"], placeholder: "?", traps: { "15": "15 $, c'est le rabais économisé (60 × 0,25), pas le prix à payer !", "35": "Attention, on ne fait pas 60 - 25 = 35 ! Multiplie 60 × 0,75." } },
+              { type: "text", val: "$" }
+            ],
+            successMsg: "Exact ! Le casque coûte 45 $."
+          },
+          {
+            title: "Exercice 3 (Validation) : Vélo à 200 $ (-15 %)",
+            prompt: "Un vélo coûte <strong>200 $</strong> avec <strong>15 % de rabais</strong>. Trouve le prix à payer :",
+            blanks: [
+              { type: "text", val: "1) % à payer =" },
+              { type: "input", answer: ["85"], placeholder: "?" },
+              { type: "text", val: "% &nbsp;|&nbsp; 2) Prix = 200 × 0,85 =" },
+              { type: "input", answer: ["170"], placeholder: "?", traps: { "30": "30 $, c'est l'économie réalisée (15 % de 200). Il reste donc 200 - 30 = 170 $ à payer !", "185": "On ne fait pas 200 - 15 : 15 % de 200 $, c'est 30 $, donc on paie 170 $." } },
+              { type: "text", val: "$" }
+            ],
+            successMsg: "Félicitations ! Tu as terminé les 6 chapitres avec succès !"
+          }
+        ],
+        renderVisual: (phase, step) => `
+          <svg viewBox="0 0 360 95" class="w-full max-w-sm">
+            <text x="20" y="22" font-size="13" font-weight="800" fill="#334155">Prix de départ (100 %)</text>
+            <rect x="20" y="34" width="320" height="32" rx="10" fill="#E2E8F0" />
+            <rect x="20" y="34" width="215" height="32" rx="10" fill="#2563EB" />
+            <text x="127" y="55" text-anchor="middle" font-size="13" font-weight="800" fill="#FFFFFF">Ce que tu paies</text>
+            <text x="287" y="55" text-anchor="middle" font-size="12" font-weight="800" fill="#64748B">- Rabais (%)</text>
+          </svg>
+        `
+      }
+    ];
+
+    // =========================================================================
+    // ÉTAT DE L'APPLICATION
+    // phase: 0 = Méthode & Exemple | 1 = Ex 1 (Guidé) | 2 = Ex 2 (Val) | 3 = Ex 3 (Val)
+    // =========================================================================
+    let currentExIndex = 0;
+    let currentPhase = 0;
+    let currentStep = 1; // Utilisé uniquement pendant phase === 1 (1, 2 ou 3)
+    let selectedTokens = new Set();
+    let breakInterval = null;
+
+    function init() {
+      renderNav();
+      loadExercise(0);
+    }
+
+    function renderNav() {
+      const nav = document.getElementById("exercise-nav");
+      nav.innerHTML = exercises.map((ex, idx) => `
+        <button onclick="loadExercise(${idx})"
+          class="soft-transition px-3 py-1.5 rounded-xl text-xs md:text-sm font-bold ${
+            idx === currentExIndex
+              ? "bg-teal-600 text-white shadow-sm"
+              : "bg-slate-50 text-slate-600 hover:bg-slate-100"
+          }">
+          ${ex.shortName}
+        </button>
+      `).join("");
+    }
+
+    function loadExercise(index) {
+      currentExIndex = index;
+      currentPhase = 0;
+      currentStep = 1;
+      selectedTokens.clear();
+      document.getElementById("help-box").classList.add("hidden");
+      renderNav();
+      renderCurrentState();
+    }
+
+    function renderCurrentState() {
+      const ex = exercises[currentExIndex];
+
+      // En-tête
+      document.getElementById("ex-title").textContent = ex.title;
+      document.getElementById("ex-goal").textContent = ex.goal;
+      document.getElementById("exercise-badge").textContent = ex.chapter;
+
+      // Contenu du bouton d'aide (toujours prêt pendant les exercices)
+      document.getElementById("help-btn").classList.toggle("hidden", currentPhase === 0);
+      document.getElementById("help-content").innerHTML = `
+        <div class="space-y-1.5">${ex.methodSteps.map(s => `<p>• ${s}</p>`).join("")}</div>
+        <div class="bg-white/80 border border-amber-200 rounded-xl p-3 mt-2">
+          <p class="font-extrabold text-amber-900 mb-1">${ex.workedExample.problem}</p>
+          ${ex.workedExample.steps.map(s => `<p class="text-xs md:text-sm">${s}</p>`).join("")}
+        </div>
+      `;
+
+      // Barre de progression (4 phases)
+      const phaseNames = [
+        "📖 Méthode & Exemple",
+        `🎯 Ex. 1 (Guidé) — Étape ${currentStep}/3`,
+        "✍️ Ex. 2 (Validation)",
+        "🏆 Ex. 3 (Validation)"
+      ];
+      document.getElementById("progress-label").textContent = phaseNames[currentPhase];
+      [0, 1, 2, 3].forEach(n => {
+        const bar = document.getElementById(`prog-${n}`);
+        bar.className = `h-full rounded-full flex-1 soft-transition ${
+          n <= currentPhase ? "bg-teal-600" : "bg-slate-200"
+        }`;
+      });
+
+      // Visuel SVG
+      const visualSec = document.getElementById("visual-section");
+      if (currentPhase === 0) {
+        visualSec.classList.add("hidden");
+      } else {
+        visualSec.classList.remove("hidden");
+        document.getElementById("visual-container").innerHTML = ex.renderVisual(currentPhase, currentStep);
+        document.getElementById("visual-caption").textContent = ex.visualCaption;
+      }
+
+      hideFeedback();
+
+      const stepArea = document.getElementById("step-area");
+      if (currentPhase === 0) {
+        renderMethodPhase(ex, stepArea);
+      } else if (currentPhase === 1) {
+        if (currentStep === 1) renderStep1(ex, stepArea);
+        else if (currentStep === 2) renderStep2(ex, stepArea);
+        else renderStep3(ex, stepArea);
+      } else {
+        renderValidationPhase(ex, currentPhase - 2, stepArea);
+      }
+    }
+
+    // --- PHASE 0 : MÉTHODE ET EXEMPLE RÉSOLU ---
+    function renderMethodPhase(ex, container) {
+      container.innerHTML = `
+        <div class="bg-teal-50/70 border border-teal-200 rounded-2xl p-4 md:p-5 space-y-2.5">
+          <span class="inline-block text-xs font-extrabold uppercase tracking-wider text-teal-800 bg-teal-100 px-2.5 py-1 rounded-full">
+            📖 Comment faire ? (Expliqué simplement)
+          </span>
+          <div class="text-sm md:text-base text-slate-700 leading-relaxed space-y-2 pt-1">
+            ${ex.methodSteps.map(s => `<p>${s}</p>`).join("")}
+          </div>
+        </div>
+
+        <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-4 md:p-5 space-y-2">
+          <span class="inline-block text-xs font-extrabold uppercase tracking-wider text-amber-800 bg-amber-100 px-2.5 py-1 rounded-full">
+            💡 Exemple résolu avant de commencer
+          </span>
+          <p class="text-sm md:text-base font-extrabold text-slate-800 pt-1">${ex.workedExample.problem}</p>
+          <div class="text-sm md:text-base text-slate-700 space-y-1.5 leading-relaxed">
+            ${ex.workedExample.steps.map(s => `<p>${s}</p>`).join("")}
+          </div>
+        </div>
+
+        <button onclick="startGuided()" class="self-start px-6 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-sm md:text-base shadow-sm soft-transition">
+          J'ai compris ! Passer aux exercices →
+        </button>
+      `;
+    }
+
+    function startGuided() {
+      currentPhase = 1;
+      currentStep = 1;
+      renderCurrentState();
+    }
+
+    // --- PHASE 1 / ÉTAPE 1 : REPÉRER ---
+    function renderStep1(ex, container) {
+      container.innerHTML = `
+        <p class="text-xs font-extrabold uppercase tracking-wider text-teal-700">${ex.guidedTitle}</p>
+        <p class="text-base font-bold text-slate-700">${ex.step1Prompt}</p>
+        <div class="flex flex-wrap gap-2.5 my-1">
+          ${ex.tokens.map((t, i) => `
+            <button onclick="toggleToken(${i})" id="token-${i}"
+              class="soft-transition px-4 py-2.5 rounded-2xl border-2 text-sm font-bold ${
+                selectedTokens.has(i)
+                  ? "bg-teal-50 border-teal-600 text-teal-900"
+                  : "bg-white border-slate-200 text-slate-700 hover:border-slate-300"
+              }">
+              ${t.text}
+            </button>
+          `).join("")}
+        </div>
+        <button onclick="validateStep1()" class="self-start mt-2 px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-sm shadow-sm soft-transition">
+          Vérifier mon tri
+        </button>
+      `;
+    }
+
+    function toggleToken(idx) {
+      if (selectedTokens.has(idx)) selectedTokens.delete(idx);
+      else selectedTokens.add(idx);
+      const btn = document.getElementById(`token-${idx}`);
+      btn.className = selectedTokens.has(idx)
+        ? "soft-transition px-4 py-2.5 rounded-2xl border-2 text-sm font-bold bg-teal-50 border-teal-600 text-teal-900"
+        : "soft-transition px-4 py-2.5 rounded-2xl border-2 text-sm font-bold bg-white border-slate-200 text-slate-700 hover:border-slate-300";
+    }
+
+    function validateStep1() {
+      const ex = exercises[currentExIndex];
+      const wrongTrap = ex.tokens.find((t, i) => !t.useful && selectedTokens.has(i));
+      const missingUseful = ex.tokens.some((t, i) => t.useful && !selectedTokens.has(i));
+
+      if (!wrongTrap && !missingUseful) {
+        showFeedback("success", "Exact ! Tu as gardé seulement les données utiles.", true);
+      } else if (wrongTrap) {
+        showFeedback("warn", wrongTrap.trapMsg, false);
+      } else {
+        showFeedback("warn", "Il te manque encore une donnée utile ! Relis bien les cartes.", false);
+      }
+    }
+
+    // --- PHASE 1 / ÉTAPE 2 : CHOISIR L'OUTIL ---
+    function renderStep2(ex, container) {
+      container.innerHTML = `
+        <p class="text-xs font-extrabold uppercase tracking-wider text-teal-700">${ex.guidedTitle}</p>
+        <p class="text-base font-bold text-slate-700">${ex.step2Prompt}</p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 my-1">
+          ${ex.tools.map((tool, i) => `
+            <button onclick="validateStep2(${i})"
+              class="soft-transition p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-teal-500 hover:bg-teal-50/40 text-left flex flex-col gap-1.5">
+              <span class="text-xs font-extrabold uppercase tracking-wide text-slate-400">${tool.label}</span>
+              <span class="text-base font-extrabold text-slate-800">${tool.formula}</span>
+            </button>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function validateStep2(toolIdx) {
+      const ex = exercises[currentExIndex];
+      const chosen = ex.tools[toolIdx];
+      if (chosen.correct) {
+        showFeedback("success", "Bravo ! C'est exactement le bon outil pour résoudre ce problème.", true);
+      } else {
+        showFeedback("warn", chosen.errMsg, false);
+      }
+    }
+
+    // --- PHASE 1 / ÉTAPE 3 : CALCULER (Texte à trous) ---
+    function renderStep3(ex, container) {
+      renderBlanksUI(ex.guidedTitle, ex.step3Prompt, ex.blanksTemplate, "validateStep3()", container);
+    }
+
+    function validateStep3() {
+      const ex = exercises[currentExIndex];
+      checkBlanks(ex.blanksTemplate, "Parfait ! Tu as réussi l'exercice guidé. Passons à l'exercice 2 pour valider !", "Passer à l'exercice 2 →");
+    }
+
+    // --- PHASES 2 & 3 : EXERCICES DE VALIDATION ---
+    function renderValidationPhase(ex, valIdx, container) {
+      const valEx = ex.validations[valIdx];
+      renderBlanksUI(valEx.title, valEx.prompt, valEx.blanks, `validateVal(${valIdx})`, container);
+    }
+
+    function validateVal(valIdx) {
+      const ex = exercises[currentExIndex];
+      const valEx = ex.validations[valIdx];
+      const isLastVal = valIdx === ex.validations.length - 1;
+      const hasNextChapter = currentExIndex < exercises.length - 1;
+
+      let btnText = "Exercice suivant →";
+      if (isLastVal) {
+        btnText = hasNextChapter ? "Chapitre suivant →" : null;
+      }
+
+      checkBlanks(valEx.blanks, valEx.successMsg, btnText);
+    }
+
+    // --- MOTEUR COMMUN DE TEXTE À TROUS + DIAGNOSTIC D'ERREUR ---
+    function renderBlanksUI(subtitle, prompt, template, fnCall, container) {
+      let inputCounter = 0;
+      const htmlParts = template.map(part => {
+        if (part.type === "text") {
+          return `<span class="text-base md:text-lg font-bold text-slate-700">${part.val}</span>`;
+        } else if (part.type === "br") {
+          return `<div class="w-full h-2"></div>`;
+        } else {
+          const id = `blank-${inputCounter++}`;
+          return `<input type="text" id="${id}" placeholder="${part.placeholder}" autocomplete="off" class="blank-input text-base md:text-lg" />`;
+        }
+      }).join(" ");
+
+      container.innerHTML = `
+        <p class="text-xs font-extrabold uppercase tracking-wider text-teal-700">${subtitle}</p>
+        <p class="text-base font-bold text-slate-700">${prompt}</p>
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 md:p-5 flex flex-wrap items-center gap-2 leading-loose">
+          ${htmlParts}
+        </div>
+        <button onclick="${fnCall}" class="self-start mt-1 px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-sm shadow-sm soft-transition">
+          Vérifier mes calculs
+        </button>
+      `;
+    }
+
+    function checkBlanks(template, successMsg, nextBtnText) {
+      const inputs = template.filter(p => p.type === "input");
+      let allCorrect = true;
+      let specificErrorMsg = null;
+
+      inputs.forEach((item, idx) => {
+        const el = document.getElementById(`blank-${idx}`);
+        const userVal = el.value.trim().replace(",", ".").replace(/\s/g, "");
+        const accepted = item.answer.map(a => a.replace(",", "."));
+
+        const isMatch = accepted.some(ans => {
+          if (userVal === ans) return true;
+          const uNum = parseFloat(userVal);
+          const aNum = parseFloat(ans);
+          return !isNaN(uNum) && !isNaN(aNum) && Math.abs(uNum - aNum) <= 0.2;
+        });
+
+        el.classList.remove("correct", "wrong");
+        if (isMatch) {
+          el.classList.add("correct");
+        } else {
+          el.classList.add("wrong");
+          allCorrect = false;
+
+          // Recherche d'une erreur typique connue pour expliquer précisément à l'élève
+          if (!specificErrorMsg && item.traps && userVal !== "") {
+            const uNum = parseFloat(userVal);
+            for (const [trapKey, msg] of Object.entries(item.traps)) {
+              const tNum = parseFloat(trapKey);
+              if (userVal === trapKey || (!isNaN(uNum) && !isNaN(tNum) && Math.abs(uNum - tNum) <= 0.25)) {
+                specificErrorMsg = msg;
+                break;
+              }
+            }
+          }
+        }
+      });
+
+      if (allCorrect) {
+        showFeedback("success", successMsg, Boolean(nextBtnText), nextBtnText);
+      } else {
+        const msg = specificErrorMsg || "Vérifie les cases en jaune. Tu peux utiliser ta calculatrice ou cliquer sur « 💡 Revoir la méthode » en haut !";
+        showFeedback("warn", msg, false);
+      }
+    }
+
+    // =========================================================================
+    // FEEDBACK & NAVIGATION ENTRE LES PHASES
+    // =========================================================================
+    function showFeedback(type, msg, showNextBtn, customBtnText = "Continuer →") {
+      const box = document.getElementById("feedback-box");
+      const icon = document.getElementById("feedback-icon");
+      const msgEl = document.getElementById("feedback-msg");
+      const btn = document.getElementById("next-step-btn");
+
+      box.classList.remove("hidden", "bg-emerald-50", "border-emerald-200", "text-emerald-900", "bg-amber-50", "border-amber-200", "text-amber-900");
+
+      if (type === "success") {
+        box.classList.add("bg-emerald-50", "border-emerald-200", "text-emerald-900");
+        icon.textContent = "🎉";
+      } else {
+        box.classList.add("bg-amber-50", "border-amber-200", "text-amber-900");
+        icon.textContent = "🔍";
+      }
+
+      msgEl.innerHTML = msg;
+
+      if (showNextBtn && customBtnText) {
+        btn.textContent = customBtnText;
+        btn.classList.remove("hidden");
+      } else {
+        btn.classList.add("hidden");
+      }
+    }
+
+    function hideFeedback() {
+      document.getElementById("feedback-box").classList.add("hidden");
+    }
+
+    function nextPhase() {
+      if (currentPhase === 1 && currentStep < 3) {
+        currentStep++;
+        renderCurrentState();
+      } else if (currentPhase < 3) {
+        currentPhase++;
+        renderCurrentState();
+      } else if (currentExIndex < exercises.length - 1) {
+        loadExercise(currentExIndex + 1);
+      }
+    }
+
+    // =========================================================================
+    // OUTILS DE SOUTIEN TDAH (Focus, Survol SVG, Rappel Méthode, Pause Cerveau)
+    // =========================================================================
+    function toggleFocusMode() {
+      const body = document.body;
+      body.classList.toggle("focus-mode");
+      const isFocus = body.classList.contains("focus-mode");
+      document.getElementById("focus-text").textContent = isFocus ? "Quitter Focus" : "Mode Focus";
+      document.getElementById("focus-btn").classList.toggle("bg-teal-600", isFocus);
+      document.getElementById("focus-btn").classList.toggle("text-white", isFocus);
+      document.querySelector(".focus-only-break").classList.toggle("hidden", !isFocus);
+    }
+
+    function toggleHelp() {
+      document.getElementById("help-box").classList.toggle("hidden");
+    }
+
+    function hl(partId) {
+      document.querySelectorAll(".svg-part").forEach(el => el.classList.remove("svg-highlight"));
+      if (partId) {
+        const target = document.getElementById(`svg-${partId}`);
+        if (target) target.classList.add("svg-highlight");
+      }
+    }
+
+    function openBrainBreak() {
+      const modal = document.getElementById("brain-break-modal");
+      modal.classList.remove("hidden");
+      let seconds = 30;
+      const timerEl = document.getElementById("break-timer");
+      const cueEl = document.getElementById("breath-cue");
+
+      timerEl.textContent = `${seconds}s`;
+      clearInterval(breakInterval);
+
+      breakInterval = setInterval(() => {
+        seconds--;
+        timerEl.textContent = `${seconds}s`;
+        cueEl.textContent = Math.floor(seconds / 4) % 2 === 0 ? "Inspire doucement..." : "Expire lentement...";
+
+        if (seconds <= 0) {
+          clearInterval(breakInterval);
+          timerEl.textContent = "✓";
+          cueEl.textContent = "Bravo ! Ton cerveau est prêt.";
+        }
+      }, 1000);
+    }
+
+    function closeBrainBreak() {
+      clearInterval(breakInterval);
+      document.getElementById("brain-break-modal").classList.add("hidden");
+    }
+
+    init();
+  </script>
+
+
+</body></html>
